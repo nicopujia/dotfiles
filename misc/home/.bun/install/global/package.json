@@ -1,9 +1,5 @@
 {
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "latest",
-    "@google/gemini-cli": "latest",
-    "agent-device": "latest",
-    "ctx7": "latest",
-    "opencode-ai": "latest"
+    "agent-device": "latest"
   }
 }
