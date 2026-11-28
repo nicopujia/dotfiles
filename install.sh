@@ -1,141 +1,34 @@
 #!/bin/bash
+# Sets up a new Mac or Linux machine. Safe to run again.
 set -e
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MISC_DIR="$DOTFILES_DIR/misc"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-require_cmd() {
-    if ! command -v "$1" >/dev/null 2>&1; then
-        echo "Missing required command: $1"
-        echo "$2"
-        exit 1
-    fi
-}
+# Names from a list file, skipping # comments and blank lines
+list() { sed 's/#.*//' "$DIR/$1"; }
 
-load_homebrew() {
-    local brew_bin=""
-
-    for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
-        if [[ -x "$candidate" ]]; then
-            brew_bin="$candidate"
-            break
-        fi
-    done
-
-    if [[ -n "$brew_bin" ]]; then
-        eval "$("$brew_bin" shellenv)"
-    fi
-}
-
-ensure_homebrew() {
-    load_homebrew
-
-    if command -v brew >/dev/null 2>&1; then
-        return
-    fi
-
-    require_cmd curl "Install curl before running this setup."
-
-    echo "Installing Homebrew..."
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-    load_homebrew
-    require_cmd brew "Homebrew installation completed, but brew is not available on PATH."
-}
-
-ensure_tmux_plugins() {
-    # .tmux.conf ends in `run '~/.tmux/plugins/tpm/tpm'`, which does nothing at
-    # all when tpm is absent, so resurrect and continuum would never load.
-    local plugins_dir="$HOME/.tmux/plugins"
-
-    for plugin in tpm tmux-resurrect tmux-continuum; do
-        if [[ -d "$plugins_dir/$plugin" ]]; then
-            continue
-        fi
-        echo "Installing tmux plugin $plugin..."
-        git clone --depth 1 "https://github.com/tmux-plugins/$plugin" "$plugins_dir/$plugin"
-    done
-}
-
-install_uv_tools() {
-    if [[ ! -f "$MISC_DIR/uv-tools.txt" ]]; then
-        return
-    fi
-
-    echo "Installing uv tools..."
-    while IFS= read -r tool; do
-        [[ -z "$tool" || "$tool" == \#* ]] && continue
-        uv tool install "$tool"
-    done < "$MISC_DIR/uv-tools.txt"
-}
-
-echo "Setting up dotfiles from $DOTFILES_DIR..."
-
-cd "$DOTFILES_DIR"
-
-ensure_homebrew
-
-echo "Installing Homebrew packages..."
-brew bundle --file "$MISC_DIR/Brewfile"
-
-echo "Checking required setup binaries..."
-require_cmd stow "Install GNU Stow before running this setup."
-require_cmd bun "Install Bun before running this setup."
-require_cmd uvx "Install uv before running this setup."
-require_cmd uv "Install uv before running this setup."
-
-# Remove existing symlinks/files to avoid conflicts
-# Process directories bottom-up so directory symlinks are removed
-# before we try to remove their contents (avoids deleting repo files
-# through directory-level symlinks created by a previous stow run)
-echo "Removing existing symlinks..."
-if [[ -d "$HOME/.agents" && ! -L "$HOME/.agents" ]]; then
-    rm -rf "$HOME/.agents"
-    echo "  Removed existing $HOME/.agents directory"
+# Homebrew, then everything in brew.txt and cask.txt (casks are Mac apps)
+source "$DIR/shell.sh"
+if ! command -v brew >/dev/null; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    source "$DIR/shell.sh"
 fi
-find "$MISC_DIR/home" -mindepth 1 -type d | sort -r | while read -r dir; do
-    target="$HOME/${dir#"$MISC_DIR/home/"}"
-    if [[ -L "$target" ]]; then
-        rm -f "$target"
-        echo "  Removed dir symlink $target"
-    fi
+brew install $(list brew.txt)
+if [[ "$OSTYPE" == darwin* ]]; then brew install --cask --adopt $(list cask.txt); fi
+
+# Link every file in home/ into ~, replacing real files already there
+cd "$DIR/home"
+find . -type f ! -name .DS_Store | while read -r file; do
+    target="$HOME/${file#./}"
+    if [[ -f "$target" && ! -L "$target" ]]; then rm "$target"; fi
 done
-find "$MISC_DIR/home" \( -type f -o -type l \) | while read -r file; do
-    target="$HOME/${file#"$MISC_DIR/home/"}"
-    if [[ -e "$target" || -L "$target" ]]; then
-        rm -f "$target"
-        echo "  Removed $target"
-    fi
-done
+stow --no-folding --ignore='\.DS_Store' -d "$DIR" -t ~ home
+ln -sf "$DIR/shell.sh" ~/.zshrc
+mkdir -p ~/.ssh/sockets  # for ControlPath in .ssh/config
+if [[ "$OSTYPE" == linux-gnu* ]]; then ln -sf "$DIR/shell.sh" ~/.bash_aliases; fi
 
-stow -d "$MISC_DIR" -t ~ home
+# Tools that come from uv and pnpm instead of Homebrew
+for tool in $(list uv.txt); do uv tool install "$tool"; done
+pnpm add -g $(list pnpm.txt)
 
-# Handle shell config based on OS
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    echo "Detected macOS, linking shell-config.sh to ~/.zshrc"
-    rm -f ~/.zshrc
-    ln -sf "$MISC_DIR/shell-config.sh" ~/.zshrc
-elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    echo "Detected Linux, linking shell-config.sh to ~/.bash_aliases"
-    rm -f ~/.bash_aliases
-    ln -sf "$MISC_DIR/shell-config.sh" ~/.bash_aliases
-    if command -v zsh >/dev/null 2>&1; then
-        echo "Detected zsh, linking shell-config.sh to ~/.zshrc"
-        rm -f ~/.zshrc
-        ln -sf "$MISC_DIR/shell-config.sh" ~/.zshrc
-    fi
-else
-    echo "Unknown OS: $OSTYPE"
-    exit 1
-fi
-
-ensure_tmux_plugins
-
-install_uv_tools
-
-if [[ -f "$HOME/.bun/install/global/package.json" ]]; then
-    echo "Installing Bun global packages..."
-    bun install --cwd "$HOME/.bun/install/global"
-fi
-
-echo "Dotfiles setup complete!"
+echo "Done."

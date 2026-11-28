@@ -1,0 +1,8 @@
+uv
+pnpm
+node
+ffmpeg
+gh
+ripgrep
+stow
+syncthing

@@ -1,0 +1,22 @@
+# Essentials
+
+google-chrome
+spotify
+obsidian
+claude
+granola
+caffeine
+raycast
+whatsapp
+obs
+
+# Dev
+
+zed
+docker-desktop
+tailscale-app
+
+# Work
+
+linear
+slack
