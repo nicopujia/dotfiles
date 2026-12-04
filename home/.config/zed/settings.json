@@ -12,12 +12,11 @@
   // UI
   "soft_wrap": "bounded",
   "preferred_line_length": 120,
-  "ui_font_size": 18.0,
-  "buffer_font_size": 15.0,
+  "buffer_font_size": 14.0,
   "theme": {
     "mode": "system",
     "light": "One Light",
-    "dark": "Monokai Night",
+    "dark": "One Dark",
   },
   "outline_panel": {
     "dock": "left"

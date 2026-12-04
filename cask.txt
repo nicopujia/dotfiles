@@ -1,20 +1,20 @@
 # Essentials
 
-google-chrome
-spotify
-obsidian
-claude
-granola
 caffeine
-raycast
-whatsapp
+claude
+google-chrome
+granola
 obs
+obsidian
+raycast
+spotify
+whatsapp
 
 # Dev
 
-zed
 docker-desktop
 tailscale-app
+zed
 
 # Work
 

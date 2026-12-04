@@ -22,9 +22,4 @@
       "R": "editor::Rename",
     },
   },
-  {
-    "bindings": {
-      "alt-cmd-shift-a": "agent::FocusAgent",
-    },
-  },
 ]

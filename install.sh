@@ -16,6 +16,11 @@ fi
 brew install $(list brew.txt)
 if [[ "$OSTYPE" == darwin* ]]; then brew install --cask --adopt $(list cask.txt); fi
 
+# Node through fnm (pnpm needs it below); the latest LTS is the default
+eval "$(fnm env --shell bash)"
+fnm install --lts
+fnm default lts-latest
+
 # Link every file in home/ into ~, replacing real files already there
 cd "$DIR/home"
 find . -type f ! -name .DS_Store | while read -r file; do

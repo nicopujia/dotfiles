@@ -1,8 +1,9 @@
-uv
-pnpm
-node
 ffmpeg
+fnm
 gh
+pnpm
 ripgrep
 stow
 syncthing
+uv
+zoxide
