@@ -14,6 +14,5 @@
 
 ## Reporting done
 
-- After any edit, read it as its reader would, together with whatever relates to it, and fix anything duplicated, contradictory, or that would force something silly, before calling it done.
 - Right before claiming something is done, check it where it lives rather than from memory or an agent's report whose check doesn't prove the claim, and say what you confirmed and what you didn't.
 - Before answering "are we done?", walk every item the user asked for and mark each done, left for you, or left for the user.
