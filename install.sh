@@ -29,6 +29,7 @@ find . -type f ! -name .DS_Store | while read -r file; do
 done
 stow --no-folding --ignore='\.DS_Store' -d "$DIR" -t ~ home
 ln -sf "$DIR/shell.sh" ~/.zshrc
+ln -sfn ~/.agents/skills ~/.claude/skills
 mkdir -p ~/.ssh/sockets  # for ControlPath in .ssh/config
 if [[ "$OSTYPE" == linux-gnu* ]]; then ln -sf "$DIR/shell.sh" ~/.bash_aliases; fi
 
