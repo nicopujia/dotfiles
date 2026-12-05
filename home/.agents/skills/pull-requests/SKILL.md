@@ -17,7 +17,7 @@ A few plain sentences per section. Link everything you mention. Quotes go in blo
 
 ## Demo
 
-End with `## Demo`: the real case before and after, and evidence it's better for users, not just different, or N/A when there's nothing to run. Show each changed case the way its user meets it: captures of every state (and a video if it moves) for a visual interface, otherwise the input and its output. Harnesses and logs go after, labeled. Upload media with `gh`'s `--attach`, never by committing it, then check it renders.
+End with `## Demo`: the real case before and after, and evidence it's better for users, not just different, or N/A when there's nothing to run. Show each changed case the way its user meets it: captures of every state (and a video if it moves) for a visual interface, otherwise the input and its output. Several screenshots go in a table, one per cell with a short caption above each, not stacked one under another. Harnesses and logs go after, labeled. Upload media with `gh`'s `--attach`, never by committing it, then check it renders.
 
 ## Review comments
 
