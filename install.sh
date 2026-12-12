@@ -35,6 +35,8 @@ if [[ -L ~/.claude/skills ]]; then rm ~/.claude/skills; fi
 if [[ -L ~/.claude/skills/skills ]]; then rm ~/.claude/skills/skills; fi
 mkdir -p ~/.claude/skills
 for skill in "$DIR"/home/.agents/skills/*/; do ln -sfn "${skill%/}" ~/.claude/skills/; done
+# Remove links left by shared skills that were renamed or deleted.
+for link in ~/.claude/skills/*; do if [[ -L "$link" && ! -e "$link" ]]; then rm "$link"; fi; done
 mkdir -p ~/.ssh/sockets  # for ControlPath in .ssh/config
 if [[ "$OSTYPE" == linux-gnu* ]]; then ln -sf "$DIR/shell.sh" ~/.bash_aliases; fi
 

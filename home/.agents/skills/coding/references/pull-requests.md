@@ -1,8 +1,3 @@
----
-name: pull-requests
-description: Use when writing or updating a GitHub pull request description, adding a demo to a PR, or addressing PR review comments.
----
-
 # Pull requests
 
 ## Description

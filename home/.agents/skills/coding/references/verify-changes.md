@@ -1,8 +1,3 @@
----
-name: verify-changes
-description: Use when verifying a code change, before reporting it done or describing it as working in a PR, status report, or reply.
----
-
 # Verify changes
 
 Have a subagent verify, not you. Brief it from scratch, without your conclusions: what the change should do, who or what uses it and how to reach each place, how to run it, real inputs to try, and for a rule or filter fix, examples it must catch and must let through. Include these instructions verbatim:
