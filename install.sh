@@ -29,7 +29,12 @@ find . -type f ! -name .DS_Store | while read -r file; do
 done
 stow --no-folding --ignore='\.DS_Store' -d "$DIR" -t ~ home
 ln -sf "$DIR/shell.sh" ~/.zshrc
-ln -sfn ~/.agents/skills ~/.claude/skills
+# Link each shared skill into ~/.claude/skills one by one, so skills only this machine has can sit next to them.
+# Older runs made the whole folder a link, or a stray link inside it: remove those first.
+if [[ -L ~/.claude/skills ]]; then rm ~/.claude/skills; fi
+if [[ -L ~/.claude/skills/skills ]]; then rm ~/.claude/skills/skills; fi
+mkdir -p ~/.claude/skills
+for skill in "$DIR"/home/.agents/skills/*/; do ln -sfn "${skill%/}" ~/.claude/skills/; done
 mkdir -p ~/.ssh/sockets  # for ControlPath in .ssh/config
 if [[ "$OSTYPE" == linux-gnu* ]]; then ln -sf "$DIR/shell.sh" ~/.bash_aliases; fi
 
