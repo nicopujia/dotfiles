@@ -21,11 +21,12 @@ eval "$(fnm env --shell bash)"
 fnm install --lts
 fnm default lts-latest
 
-# Link every file in home/ into ~, replacing real files already there
+# Link every file in home/ into ~, replacing real files already there.
+# -ef skips a file that is this repo's own copy, reached through a linked folder.
 cd "$DIR/home"
 find . -type f ! -name .DS_Store | while read -r file; do
     target="$HOME/${file#./}"
-    if [[ -f "$target" && ! -L "$target" ]]; then rm "$target"; fi
+    if [[ -f "$target" && ! -L "$target" && ! "$target" -ef "$file" ]]; then rm "$target"; fi
 done
 stow --no-folding --ignore='\.DS_Store' -d "$DIR" -t ~ home
 ln -sf "$DIR/shell.sh" ~/.zshrc

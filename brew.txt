@@ -1,9 +1,17 @@
+awscli
+bat
+bitwarden-cli
+cloc
 ffmpeg
 fnm
 gh
+gogcli
+pi-coding-agent
 pnpm
 ripgrep
 stow
 syncthing
+tmux
+tree
 uv
 zoxide

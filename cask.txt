@@ -1,6 +1,7 @@
 # Essentials
 
 caffeine
+chatgpt
 claude
 google-chrome
 granola
